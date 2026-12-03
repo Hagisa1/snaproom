@@ -56,8 +56,9 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   height: 32px;
   place-items: center;
   border-radius: 11px;
-  color: #fff;
-  background: linear-gradient(135deg, #9bb7d7, #6488b1);
+  border: 1px solid rgba(48, 76, 111, .14);
+  color: #26364b;
+  background: #fff;
   font-weight: 800;
 }
 .topbar-note, .live-label {
