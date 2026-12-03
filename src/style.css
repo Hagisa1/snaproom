@@ -173,15 +173,6 @@ input {
 input::placeholder { color: #66788c; }
 input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid rgba(102, 138, 179, .45); outline-offset: 2px; }
 label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; font-weight: 700; }
-.camera-live-area video {
-  display: block;
-  width: 100%;
-  max-height: 470px;
-  border-radius: 13px;
-  background: #e9eef5;
-  object-fit: contain;
-}
-.camera-live-actions { margin-top: 12px; }
 .photo-preview-area > img { display: block; width: 100%; max-height: 440px; margin-bottom: 16px; border-radius: 13px; background: #e9eef5; object-fit: contain; }
 .photo-preview-area input { margin-bottom: 12px; }
 .status-message, .error-message { min-height: 18px; margin: 10px 0 0; font-size: 12px; line-height: 1.6; }
@@ -265,8 +256,6 @@ label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; fon
   .camera-start-area > p { margin-bottom: 13px; font-size: 12px; }
   .camera-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .camera-actions .button { width: 100%; min-width: 0; min-height: 52px; padding-inline: 8px; font-size: 12px; }
-  .camera-live-area video { max-height: 62svh; aspect-ratio: 3 / 4; object-fit: contain; }
-  .camera-live-actions #take-photo-button { grid-column: 1 / -1; min-height: 56px; font-size: 14px; }
   .photo-preview-area > img { max-height: 58svh; margin-bottom: 13px; }
   .gallery-heading { align-items: flex-start; margin: 25px 0 12px; }
   .gallery-heading h2 { font-size: 18px; }

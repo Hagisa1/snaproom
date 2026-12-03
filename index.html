@@ -59,20 +59,13 @@
                 </div>
 
                 <div id="camera-start-area" class="camera-start-area">
-                  <p>カメラで撮影するか、端末にある写真を選んでください。</p>
+                  <p>カメラで撮影するか、端末にある写真を選んでください。撮影した写真は確認してから投稿できます。</p>
                   <div class="camera-actions">
                     <button id="start-camera-button" class="button button-primary" type="button">カメラを起動</button>
                     <button id="choose-file-button" class="button button-secondary" type="button">写真を選ぶ</button>
                   </div>
                   <input id="photo-file-input" type="file" accept="image/*" hidden />
-                </div>
-
-                <div id="camera-live-area" class="camera-live-area" hidden>
-                  <video id="camera-video" autoplay playsinline muted aria-label="カメラ映像"></video>
-                  <div class="camera-actions camera-live-actions">
-                    <button id="take-photo-button" class="button button-primary" type="button">● 撮影する</button>
-                    <button id="close-camera-button" class="button button-secondary" type="button">カメラを閉じる</button>
-                  </div>
+                  <input id="camera-file-input" type="file" accept="image/*" capture="environment" hidden />
                 </div>
 
                 <div id="photo-preview-area" class="photo-preview-area" hidden>

@@ -11,11 +11,10 @@ const inviteMessage = $('#invite-message');
 const gallery = $('#gallery');
 const photoCount = $('#photo-count');
 const cameraStartArea = $('#camera-start-area');
-const cameraLiveArea = $('#camera-live-area');
 const previewArea = $('#photo-preview-area');
-const video = $('#camera-video');
 const previewImage = $('#photo-preview');
 const fileInput = $('#photo-file-input');
+const cameraFileInput = $('#camera-file-input');
 
 const INVITE_STORAGE_KEY = 'snaproom-invite-token';
 const INVITE_TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
@@ -23,7 +22,6 @@ const INVITE_TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
 let supabase;
 let currentUser;
 let inviteToken;
-let cameraStream;
 let pendingPhoto;
 let previewObjectUrl;
 let photoChannel;
@@ -377,40 +375,6 @@ function subscribeToPhotos() {
   });
 }
 
-async function startCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    setCameraMessage('このブラウザではカメラを起動できません。HTTPSで開くか「写真を選ぶ」を使ってください。', true);
-    return;
-  }
-  try {
-    cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      audio: false,
-    });
-    video.srcObject = cameraStream;
-    cameraStartArea.hidden = true;
-    previewArea.hidden = true;
-    cameraLiveArea.hidden = false;
-    setCameraMessage('カメラを起動しました。撮影ボタンを押してください。');
-  } catch (error) {
-    const message = error.name === 'NotAllowedError'
-      ? 'カメラの使用が許可されていません。ブラウザのサイト設定からカメラを許可してください。'
-      : error.name === 'NotFoundError'
-        ? '利用できるカメラが見つかりませんでした。「写真を選ぶ」をお試しください。'
-        : 'カメラを起動できませんでした。写真を選ぶ方法もお試しください。';
-    setCameraMessage(message, true);
-  }
-}
-
-function stopCamera() {
-  if (cameraStream) {
-    cameraStream.getTracks().forEach((track) => track.stop());
-    cameraStream = null;
-  }
-  video.srcObject = null;
-  cameraLiveArea.hidden = true;
-}
-
 async function compressImage(blob) {
   const bitmap = await createImageBitmap(blob);
   const maxSide = 1800;
@@ -445,7 +409,6 @@ async function preparePhoto(blob) {
     clearPreview();
     previewObjectUrl = URL.createObjectURL(pendingPhoto);
     previewImage.src = previewObjectUrl;
-    stopCamera();
     cameraStartArea.hidden = true;
     previewArea.hidden = false;
     setCameraMessage('写真を確認して、投稿ボタンを押してください。');
@@ -507,32 +470,15 @@ async function copyInviteLink() {
 }
 
 function attachEvents() {
-  $('#start-camera-button').addEventListener('click', startCamera);
+  $('#start-camera-button').addEventListener('click', () => cameraFileInput.click());
   $('#choose-file-button').addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (event) => {
+  const handleSelectedPhoto = (event) => {
     const file = event.target.files?.[0];
     if (file) preparePhoto(file);
-    fileInput.value = '';
-  });
-  $('#take-photo-button').addEventListener('click', () => {
-    if (!video.videoWidth || !video.videoHeight) {
-      setCameraMessage('カメラ映像を読み込み中です。少し待ってから撮影してください。', true);
-      return;
-    }
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob((blob) => {
-      if (blob) preparePhoto(blob);
-      else setCameraMessage('写真を準備できませんでした。もう一度撮影してください。', true);
-    }, 'image/jpeg', 0.92);
-  });
-  $('#close-camera-button').addEventListener('click', () => {
-    stopCamera();
-    cameraStartArea.hidden = false;
-    setCameraMessage('カメラを閉じました。');
-  });
+    event.target.value = '';
+  };
+  fileInput.addEventListener('change', handleSelectedPhoto);
+  cameraFileInput.addEventListener('change', handleSelectedPhoto);
   $('#retake-button').addEventListener('click', () => {
     pendingPhoto = null;
     clearPreview();
@@ -544,7 +490,6 @@ function attachEvents() {
   $('#upload-photo-button').addEventListener('click', (event) => uploadPhoto(event.currentTarget));
   $('#copy-invite-button').addEventListener('click', copyInviteLink);
   window.addEventListener('pagehide', () => {
-    stopCamera();
     if (photoChannel) supabase.removeChannel(photoChannel);
     clearPreview();
   });
