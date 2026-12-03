@@ -50,17 +50,6 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   letter-spacing: -.5px;
   text-decoration: none;
 }
-.brand-mark {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 11px;
-  border: 1px solid rgba(48, 76, 111, .14);
-  color: #26364b;
-  background: #f7f8fa;
-  font-weight: 800;
-}
 .topbar-note, .live-label {
   color: #40536c;
   font-size: 10px;
@@ -214,7 +203,6 @@ label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; fon
 @media (max-width: 600px) {
   .topbar { height: 58px; padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); }
   .brand { gap: 9px; font-size: 17px; }
-  .brand-mark { width: 31px; height: 31px; }
   .topbar-note { font-size: 8px; letter-spacing: .6px; }
   .shell { width: calc(100% - 24px); min-height: calc(100svh - 58px); }
   #album-screen, .content-column { width: 100%; min-width: 0; }
