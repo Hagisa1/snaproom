@@ -245,6 +245,10 @@ label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; fon
   .brand-mark { width: 31px; height: 31px; }
   .topbar-note { font-size: 8px; letter-spacing: .6px; }
   .shell { width: calc(100% - 24px); min-height: calc(100svh - 58px); }
+  #album-screen, .album-layout, .content-column { width: 100%; min-width: 0; }
+  .album-layout { grid-template-columns: minmax(0, 1fr); margin-inline: auto; }
+  .invite-card, .camera-card { width: 100%; min-width: 0; margin-inline: auto; }
+  .access-card { margin-inline: auto; }
   .album-heading { padding: 26px 0 17px; }
   .album-heading h1 { font-size: 27px; }
   .album-subtitle { font-size: 12px; }
