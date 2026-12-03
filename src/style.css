@@ -163,6 +163,7 @@ label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; fon
 .gallery-heading .live-label { color: #fff; }
 .live-label { white-space: nowrap; font-size: 9px; letter-spacing: .3px; }
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.gallery-load-more { display: block; min-width: 190px; margin: 16px auto 0; }
 .photo-card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 8px 24px rgba(50, 76, 108, .06); }
 .photo-image-button { display: block; width: 100%; padding: 0; border: 0; background: #e9eef5; }
 .photo-image-button img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; cursor: zoom-in; }

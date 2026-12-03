@@ -15,9 +15,11 @@ const previewArea = $('#photo-preview-area');
 const previewImage = $('#photo-preview');
 const fileInput = $('#photo-file-input');
 const cameraFileInput = $('#camera-file-input');
+const loadMorePhotosButton = $('#load-more-photos-button');
 
 const INVITE_STORAGE_KEY = 'snaproom-invite-token';
 const INVITE_TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
+const GALLERY_PAGE_SIZE = 50;
 
 let supabase;
 let currentUser;
@@ -26,6 +28,7 @@ let pendingPhoto;
 let previewObjectUrl;
 let photoChannel;
 let galleryLoadSequence = 0;
+let visiblePhotoLimit = GALLERY_PAGE_SIZE;
 let introTextAnimated = false;
 
 const isConfigured =
@@ -190,13 +193,18 @@ async function updateInviteCard() {
 
 async function loadGallery() {
   const requestSequence = ++galleryLoadSequence;
-  const { data, error } = await supabase
+  const { data, count, error } = await supabase
     .from('shared_photos')
-    .select('id, storage_path, uploaded_by, caption, created_at')
-    .order('created_at', { ascending: false });
+    .select('id, storage_path, uploaded_by, caption, created_at', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(0, visiblePhotoLimit - 1);
   if (error) throw error;
 
   const photos = data || [];
+  const totalCount = count ?? photos.length;
+  if (requestSequence !== galleryLoadSequence) return;
+
   if (photos.length) {
     const { data: signedFiles, error: signedUrlError } = await supabase.storage
       .from(STORAGE_BUCKET)
@@ -210,15 +218,16 @@ async function loadGallery() {
     );
 
     if (requestSequence !== galleryLoadSequence) return;
-    renderGallery(photos.map((photo) => ({ ...photo, url: urlsByPath.get(photo.storage_path) })));
+    renderGallery(photos.map((photo) => ({ ...photo, url: urlsByPath.get(photo.storage_path) })), totalCount);
     return;
   }
 
-  if (requestSequence === galleryLoadSequence) renderGallery([]);
+  renderGallery([], totalCount);
 }
 
-function renderGallery(photos) {
-  photoCount.textContent = String(photos.length);
+function renderGallery(photos, totalCount) {
+  photoCount.textContent = String(totalCount);
+  loadMorePhotosButton.hidden = photos.length >= totalCount;
   if (!photos.length) {
     gallery.innerHTML = `
       <div class="empty-gallery">
@@ -275,6 +284,20 @@ function renderGallery(photos) {
     details.append(caption, meta);
     card.append(imageButton, details);
     gallery.append(card);
+  }
+}
+
+async function loadMorePhotos(button) {
+  const previousLimit = visiblePhotoLimit;
+  visiblePhotoLimit += GALLERY_PAGE_SIZE;
+  setBusy(button, true, '読み込み中…');
+  try {
+    await loadGallery();
+  } catch (error) {
+    visiblePhotoLimit = previousLimit;
+    setCameraMessage(friendlyError(error), true);
+  } finally {
+    setBusy(button, false);
   }
 }
 
@@ -468,6 +491,7 @@ async function copyInviteLink() {
 }
 
 function attachEvents() {
+  loadMorePhotosButton.addEventListener('click', (event) => loadMorePhotos(event.currentTarget));
   $('#start-camera-button').addEventListener('click', () => cameraFileInput.click());
   $('#choose-file-button').addEventListener('click', () => fileInput.click());
   const handleSelectedPhoto = (event) => {
