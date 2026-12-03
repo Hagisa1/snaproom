@@ -46,8 +46,6 @@ function animateIntroText() {
 
   const paragraphs = [
     $('.album-subtitle'),
-    $('.share-instruction'),
-    $('.privacy-note'),
     $('#camera-start-area > p'),
   ];
   let nextStart = 250;

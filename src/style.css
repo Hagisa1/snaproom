@@ -102,8 +102,6 @@ h1, h2, p { margin-top: 0; }
 .typing-visual { white-space: pre-wrap; }
 .typing-character { animation: typewriter-character .14s ease-out both; }
 @keyframes typewriter-character { from { opacity: 0; } to { opacity: 1; } }
-.album-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; gap: 24px; }
-
 .access-screen {
   display: grid;
   min-height: min(70svh, 650px);
@@ -111,7 +109,7 @@ h1, h2, p { margin-top: 0; }
   place-items: center;
   padding: 48px 0;
 }
-.access-card, .invite-card, .camera-card {
+.access-card, .camera-card {
   border: 1px solid var(--line);
   border-radius: 22px;
   background: linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(247, 250, 254, .98));
@@ -121,22 +119,11 @@ h1, h2, p { margin-top: 0; }
 .access-card h1 { margin-bottom: 12px; color: #263f5d; font-family: 'Yu Mincho', 'Hiragino Mincho ProN', serif; font-size: clamp(25px, 5vw, 34px); }
 .access-card > p:not(.eyebrow):not(.error-message) { color: var(--muted); font-size: 14px; line-height: 1.8; }
 
-.invite-card { position: sticky; top: 84px; padding: 20px; text-align: center; }
-.invite-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
-.invite-card-top .eyebrow { margin: 0; font-size: 9px; }
-.invite-badge {
-  padding: 6px 9px;
-  border: 1px solid rgba(102, 138, 179, .25);
-  border-radius: 7px;
-  color: var(--accent);
-  background: rgba(102, 138, 179, .08);
-  font-size: 10px;
-  font-weight: 800;
-}
-.share-instruction { margin: 14px 0; color: #52657d; font-size: 12px; line-height: 1.7; text-align: left; }
-.privacy-note { margin: 13px 0 0; color: #65758a; font-size: 10px; line-height: 1.7; text-align: left; }
-
 .content-column { min-width: 0; }
+.invite-actions { display: flex; width: min(100%, 360px); flex-direction: column; align-items: stretch; margin: 28px auto 0; }
+.invite-actions .button { min-height: 50px; }
+.invite-actions .status-message { margin-top: 4px; text-align: center; }
+.invite-actions .status-message:empty { display: none; }
 .camera-card { padding: 23px; }
 .camera-card-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .camera-card-heading .eyebrow { margin-bottom: 6px; }
@@ -212,7 +199,6 @@ label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; fon
   .topbar { animation: fade-in .7s cubic-bezier(.22, .61, .36, 1) both; }
   .access-card { animation: fade-in .7s .12s cubic-bezier(.22, .61, .36, 1) both; }
   .album-heading { animation: fade-in .7s .25s cubic-bezier(.22, .61, .36, 1) both; }
-  .invite-card { animation: fade-in .7s .8s cubic-bezier(.22, .61, .36, 1) both; }
   .camera-card { animation: fade-in .7s 1.35s cubic-bezier(.22, .61, .36, 1) both; }
   .gallery-heading { animation: fade-in .7s 1.9s cubic-bezier(.22, .61, .36, 1) both; }
   .gallery .empty-gallery { animation: fade-in .7s 2.35s cubic-bezier(.22, .61, .36, 1) both; }
@@ -225,31 +211,18 @@ label { display: block; margin-bottom: 8px; color: #405672; font-size: 13px; fon
   .gallery .photo-card:nth-child(7) { animation: fade-in .7s 4.45s cubic-bezier(.22, .61, .36, 1) both; }
   .gallery .photo-card:nth-child(8) { animation: fade-in .7s 4.8s cubic-bezier(.22, .61, .36, 1) both; }
 }
-@media (max-width: 900px) {
-  .album-layout { grid-template-columns: 1fr; gap: 18px; }
-  .invite-card { position: static; text-align: left; }
-  .invite-card-top { justify-content: flex-start; }
-  .share-instruction { margin: 8px 0 12px; }
-}
 @media (max-width: 600px) {
   .topbar { height: 58px; padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right)); }
   .brand { gap: 9px; font-size: 17px; }
   .brand-mark { width: 31px; height: 31px; }
   .topbar-note { font-size: 8px; letter-spacing: .6px; }
   .shell { width: calc(100% - 24px); min-height: calc(100svh - 58px); }
-  #album-screen, .album-layout, .content-column { width: 100%; min-width: 0; }
-  .album-layout { grid-template-columns: minmax(0, 1fr); margin-inline: auto; }
-  .invite-card, .camera-card { width: 100%; min-width: 0; margin-inline: auto; }
+  #album-screen, .content-column { width: 100%; min-width: 0; }
+  .camera-card { width: 100%; min-width: 0; margin-inline: auto; }
   .access-card { margin-inline: auto; }
   .album-heading { padding: 26px 0 17px; }
   .album-heading h1 { font-size: 27px; }
   .album-subtitle { font-size: 12px; }
-  .invite-card { padding: 13px; border-radius: 17px; }
-  .invite-card-top { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
-  .invite-card-top .eyebrow { font-size: 8px; }
-  .share-instruction { font-size: 11px; line-height: 1.55; }
-  .invite-card .button { min-height: 48px; padding-inline: 8px; font-size: 12px; }
-  .privacy-note { margin-top: 9px; font-size: 10px; }
   .camera-card { padding: 15px; border-radius: 18px; }
   .camera-card-heading { margin-bottom: 14px; }
   .camera-card-heading h2, .gallery-heading h2 { font-size: 19px; }

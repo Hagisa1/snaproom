@@ -37,65 +37,57 @@
             </div>
           </div>
 
-          <div class="album-layout">
-            <aside class="invite-card">
-              <div class="invite-card-top">
-                <span class="eyebrow">INVITE PEOPLE</span>
-                <span class="invite-badge">招待制</span>
-              </div>
-              <p class="share-instruction">招待URLをコピーして、参加する人に共有してください。</p>
-              <button id="copy-invite-button" class="button button-secondary button-wide" type="button">招待URLをコピー</button>
-              <p id="invite-message" class="status-message" aria-live="polite"></p>
-              <p class="privacy-note">招待リンクを知っている人は参加できます。リンクの共有先にご注意ください。</p>
-            </aside>
-
-            <section class="content-column">
-              <div class="camera-card">
-                <div class="camera-card-heading">
-                  <div>
-                    <p class="eyebrow">ADD YOUR PHOTO</p>
-                    <h2>写真を投稿する。</h2>
-                  </div>
-                  <span class="camera-symbol" aria-hidden="true">◎</span>
-                </div>
-
-                <div id="camera-start-area" class="camera-start-area">
-                  <p>カメラで撮影するか、端末にある写真を選んでください。</p>
-                  <div class="camera-actions">
-                    <button id="start-camera-button" class="button button-primary" type="button">カメラを起動</button>
-                    <button id="choose-file-button" class="button button-secondary" type="button">写真を選ぶ</button>
-                  </div>
-                  <input id="photo-file-input" type="file" accept="image/*" hidden />
-                  <input id="camera-file-input" type="file" accept="image/*" capture="environment" hidden />
-                </div>
-
-                <div id="photo-preview-area" class="photo-preview-area" hidden>
-                  <img id="photo-preview" alt="投稿する写真のプレビュー" />
-                  <label for="photo-caption">ひとこと（任意）</label>
-                  <input id="photo-caption" maxlength="120" placeholder="この写真についてひとこと…" />
-                  <div class="camera-actions">
-                    <button id="retake-button" class="button button-secondary" type="button">撮り直す</button>
-                    <button id="upload-photo-button" class="button button-primary" type="button">写真を投稿する</button>
-                  </div>
-                </div>
-                <p id="camera-message" class="status-message" aria-live="polite"></p>
-              </div>
-
-              <div class="gallery-heading">
+          <section class="content-column">
+            <div class="camera-card">
+              <div class="camera-card-heading">
                 <div>
-                  <p class="eyebrow">MEMORIES</p>
-                  <h2>みんなの写真 <span id="photo-count">0</span></h2>
+                  <p class="eyebrow">ADD YOUR PHOTO</p>
+                  <h2>写真を投稿する。</h2>
                 </div>
-                <span id="realtime-status" class="live-label" aria-live="polite"><span class="live-dot"></span>接続中</span>
+                <span class="camera-symbol" aria-hidden="true">◎</span>
               </div>
-              <div id="gallery" class="gallery" aria-live="polite">
-                <div class="empty-gallery">
-                  <span class="empty-icon" aria-hidden="true">▧</span>
-                  <strong>まだ写真がありません</strong>
-                  <p>最初の1枚を投稿してみましょう。</p>
+
+              <div id="camera-start-area" class="camera-start-area">
+                <p>カメラで撮影するか、端末にある写真を選んでください。</p>
+                <div class="camera-actions">
+                  <button id="start-camera-button" class="button button-primary" type="button">カメラを起動</button>
+                  <button id="choose-file-button" class="button button-secondary" type="button">写真を選ぶ</button>
+                </div>
+                <input id="photo-file-input" type="file" accept="image/*" hidden />
+                <input id="camera-file-input" type="file" accept="image/*" capture="environment" hidden />
+              </div>
+
+              <div id="photo-preview-area" class="photo-preview-area" hidden>
+                <img id="photo-preview" alt="投稿する写真のプレビュー" />
+                <label for="photo-caption">ひとこと（任意）</label>
+                <input id="photo-caption" maxlength="120" placeholder="この写真についてひとこと…" />
+                <div class="camera-actions">
+                  <button id="retake-button" class="button button-secondary" type="button">撮り直す</button>
+                  <button id="upload-photo-button" class="button button-primary" type="button">写真を投稿する</button>
                 </div>
               </div>
-            </section>
+              <p id="camera-message" class="status-message" aria-live="polite"></p>
+            </div>
+
+            <div class="gallery-heading">
+              <div>
+                <p class="eyebrow">MEMORIES</p>
+                <h2>みんなの写真 <span id="photo-count">0</span></h2>
+              </div>
+              <span id="realtime-status" class="live-label" aria-live="polite"><span class="live-dot"></span>接続中</span>
+            </div>
+            <div id="gallery" class="gallery" aria-live="polite">
+              <div class="empty-gallery">
+                <span class="empty-icon" aria-hidden="true">▧</span>
+                <strong>まだ写真がありません</strong>
+                <p>最初の1枚を投稿してみましょう。</p>
+              </div>
+            </div>
+          </section>
+
+          <div class="invite-actions">
+            <button id="copy-invite-button" class="button button-secondary button-wide" type="button">招待URLをコピー</button>
+            <p id="invite-message" class="status-message" aria-live="polite"></p>
           </div>
         </section>
 
