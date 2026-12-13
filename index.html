@@ -41,13 +41,19 @@
               <div class="camera-card-heading">
                 <div>
                   <p class="eyebrow">ADD YOUR PHOTO</p>
-                  <h2>写真を撮る・投稿する。</h2>
+                  <h2>結婚式の写真を撮る・投稿する。</h2>
                 </div>
-                <span class="camera-symbol" aria-hidden="true">◎</span>
+                <span class="camera-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8.5 5.5 7 8H4.5A2.5 2.5 0 0 0 2 10.5v8A2.5 2.5 0 0 0 4.5 21h15a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 19.5 8H17l-1.5-2.5h-7Z" />
+                    <circle cx="12" cy="14" r="4" />
+                    <path d="M18.5 11h.01" />
+                  </svg>
+                </span>
               </div>
 
               <div id="camera-start-area" class="camera-start-area">
-                <p>カメラで撮影するか、端末にある写真を選んでください。</p>
+                <p>カメラで撮影するか、iPhoneにある写真を選んでください。</p>
                 <div class="camera-actions">
                   <button id="start-camera-button" class="button button-primary" type="button">カメラを起動</button>
                   <button id="choose-file-button" class="button button-secondary" type="button">写真を選ぶ</button>
@@ -71,7 +77,7 @@
             <div class="gallery-heading">
               <div>
                 <p class="eyebrow">MEMORIES</p>
-                <h2><span class="gallery-title-text">みんなが撮った写真。</span> <span id="photo-count">0</span></h2>
+                <h2><span class="gallery-title-text">皆さんが撮った写真。</span> <span id="photo-count">0</span></h2>
               </div>
               <span id="realtime-status" class="live-label" aria-live="polite"><span class="live-dot"></span>接続中</span>
             </div>
