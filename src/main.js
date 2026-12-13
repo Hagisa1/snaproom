@@ -30,6 +30,7 @@ let photoChannel;
 let galleryLoadSequence = 0;
 let visiblePhotoLimit = GALLERY_PAGE_SIZE;
 let introTextAnimated = false;
+const animatedPhotoTextIds = new Set();
 
 const isConfigured =
   SUPABASE_URL.startsWith('https://') &&
@@ -41,22 +42,21 @@ function showAccess(message = '') {
   albumScreen.hidden = true;
   accessScreen.hidden = false;
   accessMessage.textContent = message;
+  animateTextGroup([
+    $('.access-card .eyebrow'),
+    $('.access-card h1'),
+    $('.access-card > p:not(.eyebrow):not(.error-message)'),
+  ], 120);
 }
 
-function animateIntroText() {
-  if (introTextAnimated || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  introTextAnimated = true;
+function animateTextGroup(elements, startDelay = 120, lineDelay = 150) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const paragraphs = [
-    $('.album-heading .eyebrow'),
-    $('.album-heading h1'),
-    $('.album-subtitle'),
-  ];
-  let nextStart = 120;
+  elements.forEach((element, elementIndex) => {
+    if (!element || element.closest('[hidden]') || element.dataset.animatedText !== undefined) return;
+    const text = element.textContent;
+    if (!text.trim()) return;
 
-  for (const paragraph of paragraphs) {
-    if (!paragraph) continue;
-    const text = paragraph.textContent;
     const characters = Array.from(text);
     const accessibleCopy = document.createElement('span');
     accessibleCopy.className = 'typing-accessible';
@@ -70,13 +70,35 @@ function animateIntroText() {
       const letter = document.createElement('span');
       letter.className = 'typing-character';
       letter.textContent = character;
-      letter.style.animationDelay = `${nextStart + index * 28}ms`;
+      letter.style.animationDelay = `${startDelay + elementIndex * lineDelay + index * 28}ms`;
       visualCopy.append(letter);
     });
 
-    paragraph.replaceChildren(accessibleCopy, visualCopy);
-    nextStart += characters.length * 28 + 180;
-  }
+    element.dataset.animatedText = text;
+    element.replaceChildren(accessibleCopy, visualCopy);
+  });
+}
+
+function animateIntroText() {
+  if (introTextAnimated || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  introTextAnimated = true;
+
+  animateTextGroup([
+    $('.album-heading .eyebrow'),
+    $('.album-heading h1'),
+    $('.album-subtitle'),
+  ], 120);
+  animateTextGroup([
+    $('.camera-card-heading .eyebrow'),
+    $('.camera-card-heading h2'),
+    $('#camera-start-area > p'),
+    ...$('.camera-card').querySelectorAll('.camera-actions button'),
+  ], 280);
+  animateTextGroup([
+    $('.gallery-heading .eyebrow'),
+    $('.gallery-title-text'),
+  ], 440);
+  animateTextGroup([$('#copy-invite-button')], 620);
 }
 
 function showAlbum() {
@@ -92,7 +114,7 @@ function setCameraMessage(message, isError = false) {
 
 function setBusy(button, busy, busyText = '処理中…') {
   if (busy) {
-    button.dataset.originalText = button.textContent;
+    button.dataset.originalText = button.dataset.animatedText || button.textContent;
     button.textContent = busyText;
     button.disabled = true;
   } else {
@@ -236,11 +258,15 @@ function renderGallery(photos, totalCount) {
         <strong>まだ写真がありません</strong>
         <p>最初の1枚を投稿してみましょう。</p>
       </div>`;
+    animateTextGroup([
+      $('.empty-gallery strong'),
+      $('.empty-gallery p'),
+    ], 560);
     return;
   }
 
   gallery.replaceChildren();
-  for (const photo of photos) {
+  for (const [photoIndex, photo] of photos.entries()) {
     if (!photo.url) continue;
 
     const card = document.createElement('article');
@@ -272,8 +298,9 @@ function renderGallery(photos, totalCount) {
     const meta = document.createElement('div');
     meta.className = 'photo-meta';
     meta.append(date);
+    let deleteButton;
     if (photo.uploaded_by === currentUser.id) {
-      const deleteButton = document.createElement('button');
+      deleteButton = document.createElement('button');
       deleteButton.className = 'photo-delete-button';
       deleteButton.type = 'button';
       deleteButton.textContent = '削除';
@@ -285,6 +312,13 @@ function renderGallery(photos, totalCount) {
     details.append(caption, meta);
     card.append(imageButton, details);
     gallery.append(card);
+    if (!animatedPhotoTextIds.has(photo.id)) {
+      animatedPhotoTextIds.add(photo.id);
+      animateTextGroup(
+        [caption, date, deleteButton].filter(Boolean),
+        520 + Math.min(photoIndex * 45, 450),
+      );
+    }
   }
 }
 
@@ -433,6 +467,10 @@ async function preparePhoto(blob) {
     previewImage.src = previewObjectUrl;
     cameraStartArea.hidden = true;
     previewArea.hidden = false;
+    animateTextGroup([
+      $('#photo-preview-area label'),
+      ...$('#photo-preview-area').querySelectorAll('.camera-actions button'),
+    ], 120);
     setCameraMessage('写真を確認して、投稿ボタンを押してください。');
   } catch (error) {
     setCameraMessage(friendlyError(error), true);
