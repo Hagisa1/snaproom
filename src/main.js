@@ -30,6 +30,8 @@ let photoChannel;
 let galleryLoadSequence = 0;
 let visiblePhotoLimit = GALLERY_PAGE_SIZE;
 let introTextAnimated = false;
+let initialGalleryRender = true;
+let nextGalleryTextDelay = 2000;
 const animatedPhotoTextIds = new Set();
 
 const isConfigured =
@@ -50,12 +52,13 @@ function showAccess(message = '') {
 }
 
 function animateTextGroup(elements, startDelay = 120, lineDelay = 150) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return startDelay;
 
-  elements.forEach((element, elementIndex) => {
-    if (!element || element.closest('[hidden]') || element.dataset.animatedText !== undefined) return;
+  let nextDelay = startDelay;
+  for (const element of elements) {
+    if (!element || element.closest('[hidden]') || element.dataset.animatedText !== undefined) continue;
     const text = element.textContent;
-    if (!text.trim()) return;
+    if (!text.trim()) continue;
 
     const characters = Array.from(text);
     const accessibleCopy = document.createElement('span');
@@ -70,35 +73,55 @@ function animateTextGroup(elements, startDelay = 120, lineDelay = 150) {
       const letter = document.createElement('span');
       letter.className = 'typing-character';
       letter.textContent = character;
-      letter.style.animationDelay = `${startDelay + elementIndex * lineDelay + index * 28}ms`;
+      letter.style.animationDelay = `${nextDelay + index * 28}ms`;
       visualCopy.append(letter);
     });
 
     element.dataset.animatedText = text;
     element.replaceChildren(accessibleCopy, visualCopy);
-  });
+    nextDelay += lineDelay;
+  }
+  return nextDelay;
+}
+
+function getTextGroupFinishDelay(elements, startDelay, lineDelay = 150) {
+  let latestFinish = startDelay;
+  let elementIndex = 0;
+  for (const element of elements) {
+    if (!element || element.closest('[hidden]') || element.dataset.animatedText !== undefined) continue;
+    const text = element.textContent;
+    if (!text.trim()) continue;
+
+    const characterCount = Array.from(text).length;
+    latestFinish = Math.max(
+      latestFinish,
+      startDelay + elementIndex * lineDelay + 450 + Math.max(0, characterCount - 1) * 28,
+    );
+    elementIndex += 1;
+  }
+  return latestFinish;
 }
 
 function animateIntroText() {
   if (introTextAnimated || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   introTextAnimated = true;
 
-  animateTextGroup([
+  let nextDelay = animateTextGroup([
     $('.album-heading .eyebrow'),
     $('.album-heading h1'),
     $('.album-subtitle'),
-  ], 120);
-  animateTextGroup([
+  ], 120, 180);
+  nextDelay = animateTextGroup([
     $('.camera-card-heading .eyebrow'),
     $('.camera-card-heading h2'),
     $('#camera-start-area > p'),
     ...$('.camera-card').querySelectorAll('.camera-actions button'),
-  ], 280);
-  animateTextGroup([
+  ], nextDelay + 300, 180);
+  nextDelay = animateTextGroup([
     $('.gallery-heading .eyebrow'),
     $('.gallery-title-text'),
-  ], 440);
-  animateTextGroup([$('#copy-invite-button')], 620);
+  ], nextDelay + 300, 180);
+  nextGalleryTextDelay = nextDelay + 240;
 }
 
 function showAlbum() {
@@ -251,6 +274,8 @@ async function loadGallery() {
 function renderGallery(photos, totalCount) {
   photoCount.textContent = String(totalCount);
   loadMorePhotosButton.hidden = photos.length >= totalCount;
+  const textStartDelay = initialGalleryRender ? nextGalleryTextDelay : 120;
+  initialGalleryRender = false;
   if (!photos.length) {
     gallery.innerHTML = `
       <div class="empty-gallery">
@@ -258,15 +283,21 @@ function renderGallery(photos, totalCount) {
         <strong>まだ写真がありません</strong>
         <p>最初の1枚を投稿してみましょう。</p>
       </div>`;
-    animateTextGroup([
+    const emptyGalleryText = [
       $('.empty-gallery strong'),
       $('.empty-gallery p'),
-    ], 560);
+    ];
+    const emptyGalleryFinish = getTextGroupFinishDelay(emptyGalleryText, textStartDelay, 140);
+    animateTextGroup(emptyGalleryText, textStartDelay, 140);
+    animateTextGroup([$('#copy-invite-button')], emptyGalleryFinish + 180);
     return;
   }
 
   gallery.replaceChildren();
-  for (const [photoIndex, photo] of photos.entries()) {
+  const columns = window.matchMedia('(max-width: 600px)').matches ? 2 : 3;
+  let renderedPhotoCount = 0;
+  let latestPhotoTextFinish = textStartDelay;
+  for (const photo of photos) {
     if (!photo.url) continue;
 
     const card = document.createElement('article');
@@ -312,14 +343,23 @@ function renderGallery(photos, totalCount) {
     details.append(caption, meta);
     card.append(imageButton, details);
     gallery.append(card);
+    const cardText = [caption, date, deleteButton].filter(Boolean);
     if (!animatedPhotoTextIds.has(photo.id)) {
       animatedPhotoTextIds.add(photo.id);
+      const cardTextStart = textStartDelay + Math.floor(renderedPhotoCount / columns) * 240;
+      latestPhotoTextFinish = Math.max(
+        latestPhotoTextFinish,
+        getTextGroupFinishDelay(cardText, cardTextStart, 100),
+      );
       animateTextGroup(
-        [caption, date, deleteButton].filter(Boolean),
-        520 + Math.min(photoIndex * 45, 450),
+        cardText,
+        cardTextStart,
+        100,
       );
     }
+    renderedPhotoCount += 1;
   }
+  animateTextGroup([$('#copy-invite-button')], latestPhotoTextFinish + 180);
 }
 
 async function loadMorePhotos(button) {
