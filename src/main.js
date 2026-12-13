@@ -48,10 +48,11 @@ function animateIntroText() {
   introTextAnimated = true;
 
   const paragraphs = [
+    $('.album-heading .eyebrow'),
+    $('.album-heading h1'),
     $('.album-subtitle'),
-    $('#camera-start-area > p'),
   ];
-  let nextStart = 250;
+  let nextStart = 120;
 
   for (const paragraph of paragraphs) {
     if (!paragraph) continue;
@@ -69,12 +70,12 @@ function animateIntroText() {
       const letter = document.createElement('span');
       letter.className = 'typing-character';
       letter.textContent = character;
-      letter.style.animationDelay = `${nextStart + index * 36}ms`;
+      letter.style.animationDelay = `${nextStart + index * 28}ms`;
       visualCopy.append(letter);
     });
 
     paragraph.replaceChildren(accessibleCopy, visualCopy);
-    nextStart += characters.length * 36 + 260;
+    nextStart += characters.length * 28 + 180;
   }
 }
 
