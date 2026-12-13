@@ -44,11 +44,23 @@ function showAccess(message = '') {
   albumScreen.hidden = true;
   accessScreen.hidden = false;
   accessMessage.textContent = message;
+  animateSection($('.topbar'), 0);
+  animateSection($('.access-card'), 120);
+  animateSection($('.footer'), 900);
   animateTextGroup([
     $('.access-card .eyebrow'),
     $('.access-card h1'),
     $('.access-card > p:not(.eyebrow):not(.error-message)'),
   ], 120);
+}
+
+function animateSection(element, delay = 0) {
+  if (!element) return;
+  element.classList.remove('motion-pending');
+  if (element.closest('[hidden]') || element.classList.contains('motion-enter')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.style.setProperty('--motion-delay', `${delay}ms`);
+  element.classList.add('motion-enter');
 }
 
 function animateTextGroup(elements, startDelay = 120, lineDelay = 150) {
@@ -103,24 +115,32 @@ function getTextGroupFinishDelay(elements, startDelay, lineDelay = 150) {
 }
 
 function animateIntroText() {
-  if (introTextAnimated || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (introTextAnimated) return;
   introTextAnimated = true;
+  animateSection($('.topbar'), 0);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  animateSection($('.album-heading'), 120);
 
   let nextDelay = animateTextGroup([
     $('.album-heading .eyebrow'),
     $('.album-heading h1'),
     $('.album-subtitle'),
   ], 120, 180);
+  const cameraDelay = nextDelay + 300;
+  animateSection($('.camera-card'), cameraDelay);
+  animateSection($('#camera-start-area'), cameraDelay + 300);
   nextDelay = animateTextGroup([
     $('.camera-card-heading .eyebrow'),
     $('.camera-card-heading h2'),
     $('#camera-start-area > p'),
     ...$('.camera-card').querySelectorAll('.camera-actions button'),
-  ], nextDelay + 300, 180);
+  ], cameraDelay, 180);
+  const galleryDelay = nextDelay + 300;
+  animateSection($('.gallery-heading'), galleryDelay);
   nextDelay = animateTextGroup([
     $('.gallery-heading .eyebrow'),
     $('.gallery-title-text'),
-  ], nextDelay + 300, 180);
+  ], galleryDelay, 180);
   nextGalleryTextDelay = nextDelay + 240;
 }
 
@@ -283,17 +303,23 @@ function renderGallery(photos, totalCount) {
         <strong>まだ写真がありません</strong>
         <p>最初の1枚を投稿してみましょう。</p>
       </div>`;
+    gallery.classList.remove('motion-pending');
     const emptyGalleryText = [
       $('.empty-gallery strong'),
       $('.empty-gallery p'),
     ];
+    animateSection($('.empty-gallery'), textStartDelay);
     const emptyGalleryFinish = getTextGroupFinishDelay(emptyGalleryText, textStartDelay, 140);
     animateTextGroup(emptyGalleryText, textStartDelay, 140);
-    animateTextGroup([$('#copy-invite-button')], emptyGalleryFinish + 180);
+    const inviteDelay = emptyGalleryFinish + 180;
+    animateSection($('.invite-actions'), inviteDelay);
+    animateTextGroup([$('#copy-invite-button')], inviteDelay);
+    animateSection($('.footer'), inviteDelay + 800);
     return;
   }
 
   gallery.replaceChildren();
+  gallery.classList.remove('motion-pending');
   const columns = window.matchMedia('(max-width: 600px)').matches ? 2 : 3;
   let renderedPhotoCount = 0;
   let latestPhotoTextFinish = textStartDelay;
@@ -347,6 +373,7 @@ function renderGallery(photos, totalCount) {
     if (!animatedPhotoTextIds.has(photo.id)) {
       animatedPhotoTextIds.add(photo.id);
       const cardTextStart = textStartDelay + Math.floor(renderedPhotoCount / columns) * 240;
+      animateSection(card, cardTextStart);
       latestPhotoTextFinish = Math.max(
         latestPhotoTextFinish,
         getTextGroupFinishDelay(cardText, cardTextStart, 100),
@@ -359,7 +386,12 @@ function renderGallery(photos, totalCount) {
     }
     renderedPhotoCount += 1;
   }
-  animateTextGroup([$('#copy-invite-button')], latestPhotoTextFinish + 180);
+  const loadMoreDelay = latestPhotoTextFinish + 100;
+  animateSection(loadMorePhotosButton, loadMoreDelay);
+  const inviteDelay = latestPhotoTextFinish + 180;
+  animateSection($('.invite-actions'), inviteDelay);
+  animateTextGroup([$('#copy-invite-button')], inviteDelay);
+  animateSection($('.footer'), inviteDelay + 800);
 }
 
 async function loadMorePhotos(button) {
@@ -507,6 +539,7 @@ async function preparePhoto(blob) {
     previewImage.src = previewObjectUrl;
     cameraStartArea.hidden = true;
     previewArea.hidden = false;
+    animateSection(previewArea, 0);
     animateTextGroup([
       $('#photo-preview-area label'),
       ...$('#photo-preview-area').querySelectorAll('.camera-actions button'),

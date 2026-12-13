@@ -10,7 +10,7 @@
   </head>
   <body>
     <div id="app">
-      <header class="topbar">
+      <header class="topbar motion-pending">
         <a class="brand" href="./" aria-label="Wedding写真">
           <span>WeddingRoom</span>
         </a>
@@ -75,7 +75,7 @@
               </div>
               <span id="realtime-status" class="live-label" aria-live="polite"><span class="live-dot"></span>接続中</span>
             </div>
-            <div id="gallery" class="gallery" aria-live="polite">
+            <div id="gallery" class="gallery motion-pending" aria-live="polite">
               <div class="empty-gallery">
                 <span class="empty-icon" aria-hidden="true">▧</span>
                 <strong>まだ写真がありません</strong>
@@ -85,13 +85,13 @@
             <button id="load-more-photos-button" class="button button-secondary gallery-load-more" type="button" hidden>もっと写真を見る</button>
           </section>
 
-          <div class="invite-actions">
+          <div class="invite-actions motion-pending">
             <button id="copy-invite-button" class="button button-secondary button-wide" type="button">招待URLをコピー</button>
             <p id="invite-message" class="status-message" aria-live="polite"></p>
           </div>
         </section>
 
-        <footer class="footer">Wedding写真<span>·</span> みんなの思い出を、ひとつの場所に。</footer>
+        <footer class="footer motion-pending">Wedding写真<span>·</span> みんなの思い出を、ひとつの場所に。</footer>
       </main>
     </div>
     <script type="module" src="/src/main.js"></script>
